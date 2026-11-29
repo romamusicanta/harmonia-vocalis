@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Biglietto da visita · Coro Harmonia Vocalis</title>
+<!-- Biglietto 85×55 mm con 3 mm di abbondanza per lato (91×61 mm): testi a 4 mm dal taglio.
+     Come quelli di Alessandra Coscino e Chiara Mascherucci (~/projects/…/stampa/biglietto), nello stile del sito:
+     blu notte #0f1b23, giallo #f2b41b, fondo #f5f4f0, Manrope per i testi, Archivo largo per il logo.
+     Fronte: il logo del sito su due righe, il Maestro e il repertorio.
+     Retro: Coro Harmonia Vocalis con il punto giallo, l'associazione, un filo, i contatti e il QR di harmoniavocalis.com (che porta a romamusicanta.org). Per pubblico e organizzatori: niente prove. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,300;125,500;125,900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--notte:#0f1b23;--testo:#16181f;--accento:#f2b41b;--accento-scuro:#9a6c00;--fondo:#f5f4f0;--muted:#5b5e66;--linea:#dcd8cc}
+@page{size:91mm 61mm;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Manrope,sans-serif;color:var(--testo);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.archivo{font-family:Archivo,sans-serif;font-stretch:125%}
+.faccia{width:91mm;height:61mm;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+.faccia:last-child{page-break-after:auto;break-after:auto}
+
+/* FRONTE: blu notte. Corpi minimi: 7 pt per il testo, 6,5 pt per il maiuscoletto spaziato. */
+.fronte{background:var(--notte);color:#fff}
+.testo{position:absolute;left:8mm;right:7mm;top:7.3mm;bottom:7.3mm;display:flex;flex-direction:column;justify-content:space-between}
+.kicker{font-size:6.6pt;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accento);line-height:1.5}
+.logo{display:block;width:66mm;height:auto;margin-left:-.6mm}
+.firma{margin:0;padding-top:1.5mm;border-top:.2mm solid rgba(255,255,255,.35);width:62mm;font-size:7.2pt;line-height:1.45;color:rgba(255,255,255,.78)}
+.firma strong{color:#fff;font-weight:600}
+
+/* RETRO: fondo chiaro. In alto il nome del coro con il punto giallo del diapason e l'associazione;
+   in basso, sotto un filo, sito, email, telefono e repertorio a sinistra e il QR a destra */
+.retro{background:var(--fondo)}
+.retro .testata{position:absolute;left:7mm;right:7mm;top:7mm}
+.retro .titolo{margin:0;font-size:15pt;line-height:1.02;font-weight:300;letter-spacing:-.02em;color:var(--notte)}
+.retro .titolo b{font-weight:900;letter-spacing:-.03em}
+.retro .punto{display:inline-block;width:1.7mm;height:1.7mm;border-radius:50%;background:var(--accento);margin-left:.8mm;vertical-align:.1mm}
+.retro .ruolo{margin-top:2.6mm;font-size:6.6pt;line-height:1.5;letter-spacing:.1em;text-transform:uppercase;color:var(--notte)}
+.retro .ruolo em{font-style:italic;font-weight:800}
+.retro .contatti{position:absolute;left:7mm;right:31mm;bottom:7mm;padding-top:2mm;border-top:.2mm solid var(--linea);line-height:1.35}
+.retro .sito{display:block;font-size:9.4pt;font-weight:700;color:var(--notte);white-space:nowrap}
+.retro .mail{display:block;margin-top:.4mm;font-size:7.6pt}
+.retro .cosa{display:block;margin-top:1.3mm;font-size:6.6pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accento-scuro)}
+.retro .qr-box{position:absolute;right:7mm;bottom:7mm;width:20mm;text-align:center}
+.retro .qr{width:18mm;height:18mm;display:block;margin:0 auto;background:#fff;padding:1mm;box-sizing:content-box;border-radius:.6mm}
+.retro .qr-box span{display:block;margin-top:1.1mm;font-size:6pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;line-height:1.2;color:var(--notte)}
+
+/* Anteprima a schermo: le due facce affiancate, con linea di taglio (tratteggio) e area sicura (puntini) */
+@media screen{
+  body{background:#d9d4cc;display:flex;flex-wrap:wrap;gap:12mm;justify-content:center;align-items:center;min-height:100vh;padding:10mm}
+  body.pulita .faccia{clip-path:inset(3mm round .4mm)}
+  body.anteprima .faccia{transform:scale(var(--zoom,2.2));transform-origin:center;margin:calc(61mm * (var(--zoom,2.2) - 1) / 2) calc(91mm * (var(--zoom,2.2) - 1) / 2);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  body.anteprima:not(.pulita) .faccia::before,body.anteprima:not(.pulita) .faccia::after{content:"";position:absolute;z-index:9;pointer-events:none}
+  body.anteprima:not(.pulita) .faccia::before{inset:3mm;outline:.2mm dashed #e0197d}
+  body.anteprima:not(.pulita) .faccia::after{inset:7mm;outline:.15mm dotted #00a0e0}
+}
+</style>
+</head>
+<body>
+
+<section class="faccia fronte">
+  <div class="testo">
+    <div class="kicker">Coro polifonico misto · Roma</div>
+    <!-- Il logo del sito su due righe (coro/Logo.astro, .logo-righe) -->
+    <svg class="logo" viewBox="0 0 332 53" role="img" aria-label="Harmonia Vocalis">
+      <g transform="translate(-9.8 -18.9) scale(1.4)">
+        <g fill="none" stroke="#fff" stroke-width="5.5"><path d="M7 21H25a11 11 0 0 1 0 22H7"/><path d="M36 32H46"/></g>
+        <circle cx="51.5" cy="32" r="5.5" fill="#f2b41b"/>
+      </g>
+      <g fill="#fff" style="font-family:Archivo,system-ui,sans-serif;font-stretch:125%">
+        <text x="100" y="22.4" font-size="32" font-weight="900" letter-spacing="-1.12">HARMONIA</text>
+        <text x="100" y="51.8" font-size="32" font-weight="300" letter-spacing="-0.8">VOCALIS</text>
+      </g>
+    </svg>
+    <p class="firma">Diretto dal <strong>M° Claudio Maria Micheli</strong><br>Musica sacra, profana, lirica,<br>dal barocco al contemporaneo</p>
+  </div>
+</section>
+
+<section class="faccia retro">
+  <div class="testata">
+    <h2 class="titolo archivo">Coro<br><b>Harmonia Vocalis</b><i class="punto" aria-hidden="true"></i></h2>
+    <div class="ruolo">Associazione Culturale Musicale<br><em>Roma Musicanta</em></div>
+  </div>
+  <div class="contatti">
+    <span class="sito">https://harmoniavocalis.com</span>
+    <span class="mail">info@romamusicanta.org</span>
+    <span class="mail">+39 335 830 1644</span>
+    <span class="cosa">Concerti con orchestra</span>
+  </div>
+  <div class="qr-box">
+    <svg class="qr" aria-label="QR harmoniavocalis.com" viewBox="0 0 29 29" shape-rendering="crispEdges"><path stroke="#0f1b23" d="M0 0.5h7m1 0h1m1 0h2m1 0h3m1 0h1m4 0h7M0 1.5h1m5 0h1m4 0h2m2 0h1m1 0h1m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h4m1 0h1m3 0h1m1 0h2m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m3 0h2m3 0h3m1 0h1m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m3 0h3m2 0h2m1 0h1m3 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h4m1 0h3m3 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M11 7.5h1m1 0h1m6 0h1M0 8.5h1m1 0h1m3 0h2m1 0h1m1 0h3m1 0h2m3 0h1m2 0h1m2 0h1m1 0h1M3 9.5h1m4 0h1m3 0h1m3 0h1m2 0h2m1 0h2m3 0h2M0 10.5h1m2 0h4m1 0h1m2 0h1m1 0h2m1 0h1m1 0h2m4 0h3m1 0h1M0 11.5h1m1 0h1m1 0h2m1 0h3m1 0h2m1 0h3m1 0h1m2 0h5M1 12.5h1m3 0h3m2 0h1m2 0h2m4 0h2m1 0h2m4 0h1M3 13.5h1m1 0h1m2 0h3m1 0h3m2 0h1m1 0h2m1 0h2m3 0h2M0 14.5h2m1 0h1m1 0h3m2 0h1m1 0h1m2 0h1m3 0h1m3 0h1m4 0h1M2 15.5h4m2 0h2m2 0h2m4 0h2m2 0h1M1 16.5h2m2 0h2m1 0h2m1 0h3m1 0h2m2 0h2m1 0h1m5 0h1M2 17.5h1m6 0h2m1 0h1m3 0h2m1 0h2m1 0h2m2 0h3M0 18.5h5m1 0h2m1 0h1m1 0h4m1 0h2m1 0h1m1 0h1m2 0h2m2 0h1M2 19.5h4m4 0h1m3 0h3m1 0h4M0 20.5h3m1 0h1m1 0h1m1 0h2m3 0h2m2 0h2m1 0h6m1 0h1M8 21.5h1m1 0h1m2 0h2m2 0h1m2 0h1m3 0h3m1 0h1M0 22.5h7m1 0h1m1 0h3m2 0h1m4 0h1m1 0h1m1 0h1m3 0h1M0 23.5h1m5 0h1m2 0h3m1 0h1m3 0h1m1 0h2m3 0h1m2 0h2M0 24.5h1m1 0h3m1 0h1m2 0h2m2 0h1m1 0h3m1 0h7m1 0h1M0 25.5h1m1 0h3m1 0h1m2 0h1m1 0h3m2 0h1m3 0h2m2 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h2m2 0h1m2 0h2M0 27.5h1m5 0h1m2 0h1m1 0h2m2 0h2m1 0h3m4 0h1M0 28.5h7m1 0h1m5 0h1m2 0h2m1 0h1m1 0h2m1 0h1m2 0h1"/></svg>
+    <span>Scopri<br>il coro</span>
+  </div>
+</section>
+
+<script>
+// ?anteprima mostra le facce ingrandite con linea di taglio e area sicura
+if (location.search.includes('anteprima')) document.body.classList.add('anteprima');
+// ?anteprima=pulita: le stesse facce, già rifilate (solo l'area 85×55 che resta dopo il taglio), senza linee
+if (location.search.includes('anteprima=pulita')) document.body.classList.add('pulita');
+// ?solo=fronte o ?solo=retro lascia una sola faccia, per i PDF separati
+const solo = new URLSearchParams(location.search).get('solo');
+if (solo) document.querySelectorAll('.faccia:not(.' + solo + ')').forEach(f => f.remove());
+</script>
+</body>
+</html>
