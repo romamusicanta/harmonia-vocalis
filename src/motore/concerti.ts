@@ -142,24 +142,7 @@ export function perStagione(elenco: Concerto[], lingua: Lingua = 'it') {
 export const chiaveAutore = (autore?: string) => (autore ? semplifica(autore.split(/\s+/).at(-1)!) : 'altri');
 
 // semplifica e slug stanno in calendario.ts (servono anche all'area Amministrazione)
-export { semplifica, slug, stagione } from './calendario';
-
-// La riga sotto il titolo nelle schede e nel riquadro della home (dal 2/12/2026): se il titolo è l'opera,
-// l'autore; con un «Titolo in home», autore e opera se l'opera è una sola, altrimenti i compositori
-// (al più tre cognomi, poi «e altri»). breve = solo il cognome dell'autore, per il riquadro della home.
-// Il «Programma in home» scritto nel modulo del concerto vince sempre sul calcolo
-export function sottoTitolo(c: Concerto, lingua: Lingua = 'it', breve = false) {
-  if (c.programmaHome) return c.programmaHome;
-  const cognome = (a?: string) => a?.split(/\s+/).at(-1);
-  if (!c.titoloHome) return breve ? undefined : c.autore;
-  const opere = c.programma ?? [{ autore: c.autore, opera: c.titolo }];
-  if (opere.length === 1) return [breve ? cognome(opere[0].autore) : opere[0].autore, opere[0].opera].filter(Boolean).join(breve ? ', ' : ' · ');
-  // «Tradizionale», «Anonimo», «AA. VV.» non sono compositori da elencare
-  const autori = [...new Set(opere.map((o) => cognome(o.autore)).filter((a): a is string => Boolean(a) && !/^(tradizionale|anonimo|vv\.?)$/i.test(a!)))];
-  if (!autori.length) return undefined;
-  const altri = lingua === 'en' ? 'and others' : 'e altri';
-  return `${lingua === 'en' ? 'Music by' : 'Musiche di'} ${autori.length > 3 ? `${autori.slice(0, 3).join(', ')} ${altri}` : autori.join(', ')}`;
-}
+export { semplifica, slug, sottoTitolo, stagione } from './calendario';
 
 export const luogoCompleto = (c: Concerto) => [c.luogo, c.sala].filter(Boolean).join(' · ');
 

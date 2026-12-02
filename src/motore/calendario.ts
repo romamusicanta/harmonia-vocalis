@@ -119,13 +119,36 @@ function leggiAllegati(e: ical.VEvent, dati: { foto?: string; locandina?: string
 }
 
 // avvisa riceve i problemi dell'evento (righe ignorate, foto inesistenti…); senza, vanno a console
+// La riga sotto il titolo nelle schede, nel riquadro della home, nella pagina del concerto e nell'area
+// coristi (dal 2/12/2026): se il titolo è l'opera,
+// l'autore; con un «Titolo in home», autore e opera se l'opera è una sola, altrimenti i compositori
+// (al più tre cognomi, poi «e altri»). breve = solo il cognome dell'autore, per il riquadro della home.
+// Il «Programma in home» scritto nel modulo del concerto vince sempre sul calcolo
+export function sottoTitolo(c: Pick<Concerto, 'titolo' | 'autore' | 'titoloHome' | 'programmaHome' | 'programma'>, lingua: Lingua = 'it', breve = false) {
+  if (c.programmaHome) return c.programmaHome;
+  const cognome = (a?: string) => a?.split(/\s+/).at(-1);
+  if (!c.titoloHome) return breve ? undefined : c.autore;
+  const opere = c.programma ?? [{ autore: c.autore, opera: c.titolo }];
+  if (opere.length === 1) return [breve ? cognome(opere[0].autore) : opere[0].autore, opere[0].opera].filter(Boolean).join(breve ? ', ' : ' · ');
+  // «Tradizionale», «Anonimo», «AA. VV.» non sono compositori da elencare
+  const autori = [...new Set(opere.map((o) => cognome(o.autore)).filter((a): a is string => Boolean(a) && !/^(tradizionale|anonimo|vv\.?)$/i.test(a!)))];
+  if (!autori.length) return undefined;
+  const altri = lingua === 'en' ? 'and others' : 'e altri';
+  return `${lingua === 'en' ? 'Music by' : 'Musiche di'} ${autori.length > 3 ? `${autori.slice(0, 3).join(', ')} ${altri}` : autori.join(', ')}`;
+}
+
 // Per le aree riservate, che leggono il calendario con l'API di Google (src/area/dati.ts): opera,
 // autore, rassegna e luogo breve di un evento, con le stesse regole del sito pubblico
 export function sommario(titoloEvento: string, descrizione = '', luogo = '') {
-  const { programma } = leggiDescrizione(descrizione, () => {});
+  const { programma, dati } = leggiDescrizione(descrizione, () => {});
   const [principale] = programma;
   const l = leggiLuogo(luogo);
+  const { titoloHome, programmaHome } = dati;
   return {
+    // «Titolo del concerto» e «Programma in breve» del modulo, come nel sito pubblico; sotto il titolo
+    // la riga del programma solo se c'è uno dei due (altrimenti il titolo è già autore e opera)
+    titoloHome,
+    sotto: titoloHome || programmaHome ? sottoTitolo({ titolo: principale?.opera || titoloEvento, autore: principale?.autore, titoloHome, programmaHome, programma }) : undefined,
     autore: principale?.autore,
     opera: principale?.opera || titoloEvento,
     rassegna: principale && titoloEvento !== principale.opera ? titoloEvento || undefined : undefined,

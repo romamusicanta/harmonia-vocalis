@@ -200,6 +200,8 @@ export interface Evento {
   opera?: string;
   autore?: string;
   rassegna?: string;
+  titoloHome?: string; // «Titolo del concerto» del modulo: prende il posto di autore e opera
+  sotto?: string;      // riga sotto il titolo (programma in breve), solo con titolo o programma del modulo
   luogoBreve?: string;
   // Solo per i concerti: 'da-confermare', 'confermato' (nel calendario "Prove", non pubblici) o
   // 'in-cartellone' (src/admin/stati.ts)
@@ -211,7 +213,7 @@ export interface Evento {
 export const etichettaStato = (e: Evento) => (e.tipo !== 'concerto' ? undefined : e.data < oggi() ? 'Passato' : e.stato && e.stato !== 'in-cartellone' ? (e.stato === 'confermato' ? 'Confermato' : 'Da confermare') : undefined);
 
 // "Mozart · Requiem in re minore K 626" per i concerti, il titolo per le prove
-export const nomeEvento = (e: Evento) => (e.tipo === 'concerto' && e.opera ? [e.autore?.split(/\s+/).at(-1), e.opera].filter(Boolean).join(' · ') : e.titolo);
+export const nomeEvento = (e: Evento) => (e.tipo === 'concerto' && e.titoloHome ? e.titoloHome : e.tipo === 'concerto' && e.opera ? [e.autore?.split(/\s+/).at(-1), e.opera].filter(Boolean).join(' · ') : e.titolo);
 
 interface EventoApi {
   id: string;
