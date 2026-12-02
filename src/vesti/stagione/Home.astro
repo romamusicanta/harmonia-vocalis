@@ -10,7 +10,7 @@ import NotaVideo from '../../componenti/NotaVideo.astro';
 import SchedaConcerto from './SchedaConcerto.astro';
 import { contesto } from '../../motore/url';
 import { concertoIn, videoIn } from '../../motore/inglese';
-import { archivio, linkIscrizioneCalendario, parti, prossimiConcerti, slug, stagione } from '../../motore/concerti';
+import { archivio, linkIscrizioneCalendario, parti, prossimiConcerti, slug, sottoTitolo, stagione } from '../../motore/concerti';
 import { elencoVideo, titoloCompleto, videoInEvidenza } from '../../motore/video';
 import type { Veste } from '../../motore/aspetto';
 import { albumFoto, fotoInHome, LIMITE_CAROSELLO } from '../../motore/coro';
@@ -102,7 +102,8 @@ const [sigla1, sigla2] = coro.stagione.sigla.split('/');
       {prossimo && d && (
         <a class="scheda" href={l(`/concerti/${slug(prossimo)}`)}>
           <div class="n">{d.giorno}<small>{d.mese} · {d.giornoSettimana}</small></div>
-          <p>{prossimo.titoloHome || [prossimo.autore?.split(' ').at(-1), prossimo.titolo].filter(Boolean).join(', ')}<span>{[prossimo.rassegna, prossimo.luogo].filter(Boolean).join(' · ')}</span></p>
+          {prossimo.rassegna && <span class="rassegna">{prossimo.rassegna}</span>}
+          <p>{prossimo.titoloHome || prossimo.titolo}{(sottoTitolo(prossimo, lingua, true) ?? prossimo.autore) && <span>{sottoTitolo(prossimo, lingua, true) ?? prossimo.autore}</span>}{prossimo.luogo && <span class="dove">{prossimo.luogo}</span>}</p>
           <span class="vai">{en ? 'Concert details' : 'Dettagli del concerto'} <Icona nome="freccia" /></span>
         </a>
       )}

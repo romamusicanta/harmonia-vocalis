@@ -198,7 +198,10 @@ h3 { font-family: var(--f-titoli); font-weight: var(--peso-titoli); letter-spaci
 @media (prefers-reduced-motion: reduce) { .blocco-foto .diapo { transition: none; } }
 .scheda .n { font-family: var(--f-titoli); font-weight: var(--peso-titoli); font-size: 52px; line-height: .85; letter-spacing: -0.012em; }
 .scheda .n small { font-family: var(--f-titoli); font-size: 18px; letter-spacing: .04em; font-weight: var(--peso-titoli); display: block; margin-top: 8px; text-transform: uppercase; }
+.scheda .rassegna { display: block; margin-top: 16px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .scheda p { font-family: var(--f-titoli); font-weight: var(--peso-titoli); font-size: 21px; line-height: 1.2; margin-top: 14px; }
+.scheda .rassegna + p { margin-top: 4px; }
+.scheda p span.dove { margin-top: 2px; font-weight: 400; }
 .scheda p span { display: block; font-family: var(--f-testo); font-weight: 500; font-size: 15px; margin-top: 4px; }
 .scheda .vai { display: inline-flex; gap: 6px; align-items: center; margin-top: 16px; font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
 
@@ -237,8 +240,12 @@ a.sc:hover { box-shadow: var(--ombra); }
 .sc .img.locandina img, .in-programma .foto.locandina img { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; object-fit: contain; padding: 12px; }
 .sc .corpo { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .aut { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--tenue); }
-.sc h3 { font-size: 24px; }
-.sc .luogo { color: var(--tenue); font-size: 15px; }
+/* Dall'alto: rassegna, titolo del concerto, autore e opera, luogo */
+.sc .rassegna { align-self: start; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; line-height: 1.35; color: var(--primario); padding-left: 9px; border-left: 3px solid var(--accento); min-height: 1.35em; }
+.sc .rassegna.vuota { border-color: transparent; }
+.sc h3 { font-size: 24px; line-height: 1.15; margin-top: 2px; }
+.sc .programma { font-size: 15px; font-weight: 600; color: var(--testo); line-height: 1.35; }
+.sc .luogo { color: var(--tenue); font-size: 14px; }
 .sc .link { margin-top: auto; padding-top: 14px; font-weight: 700; font-size: 14px; color: var(--primario); border-top: 1px solid var(--linea); }
 /* Repertorio pronto (Per gli organizzatori): schede compatte, tutte della stessa misura (righe uguali) */
 .schede-opere { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); grid-auto-rows: 1fr; }

@@ -1,7 +1,7 @@
 ---
 // Veste Stagione: scheda concerto verticale (data grande, foto o locandina, autore e titolo).
 import Foto from '../../componenti/Foto.astro';
-import { parti } from '../../motore/concerti';
+import { parti, sottoTitolo } from '../../motore/concerti';
 import { concertoIn } from '../../motore/inglese';
 import { linguaDi } from '../../motore/lingua';
 import type { Concerto } from '../../motore/tipi';
@@ -22,6 +22,10 @@ const d = parti(c, lingua);
 // tra le foto dei coristi (dal 13/10/2026), poi la foto principale scritta nell'evento prima
 const anteprima = c.locandina ?? c.copertina ?? c.foto;
 const eLocandina = Boolean(c.locandina);
+// Dall'alto (dal 2/12/2026, richiesta di Mario): la rassegna, il titolo del concerto («Titolo in home»
+// del modulo, altrimenti l'opera), sotto l'autore o i compositori (sottoTitolo), il luogo
+const titolo = c.titoloHome || c.titolo;
+const sotto = sottoTitolo(c, lingua);
 ---
 
 <a class="sc" href={href}>
@@ -29,12 +33,13 @@ const eLocandina = Boolean(c.locandina);
     <span class="data-grande">{d.incerta ? d.anno : d.giorno}<small>{d.incerta ? (lingua === 'en' ? 'date to be confirmed' : 'data da precisare') : `${d.meseBreve} ${d.anno}`}</small></span>
     <span class:list={['tag', { grigio: grigia }]}>{etichetta}</span>
   </div>
-  {conFoto && anteprima && <div class:list={['img', { locandina: eLocandina }]}><Foto nome={anteprima} alt={eLocandina ? `${lingua === 'en' ? 'Poster' : 'Locandina'}: ${c.titoloHome || c.titolo}` : ''} sizes="(min-width: 1000px) 25vw, 100vw" /></div>}
+  {conFoto && anteprima && <div class:list={['img', { locandina: eLocandina }]}><Foto nome={anteprima} alt={eLocandina ? `${lingua === 'en' ? 'Poster' : 'Locandina'}: ${titolo}` : ''} sizes="(min-width: 1000px) 25vw, 100vw" /></div>}
   <div class="corpo">
-    {/* Il titolo scelto nel modulo del concerto («Titolo in home») prende il posto di autore e opera */}
-    {!c.titoloHome && c.autore && <span class="aut">{c.autore}</span>}
-    <h3>{c.titoloHome || c.titolo}</h3>
-    <span class="luogo">{[c.luogo, c.rassegna].filter(Boolean).join(' · ')}</span>
+    {/* La riga della rassegna c'è sempre, anche vuota, perché i titoli delle schede restino allineati */}
+    <span class:list={['rassegna', { vuota: !c.rassegna }]}>{c.rassegna}</span>
+    <h3>{titolo}</h3>
+    {sotto && <span class="programma">{sotto}</span>}
+    {c.luogo && <span class="luogo">{c.luogo}</span>}
     <span class="link">{azione} →</span>
   </div>
 </a>
