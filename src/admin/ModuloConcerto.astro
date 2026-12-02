@@ -181,7 +181,7 @@ const anteprima = (a?: Allegato) => a?.fileId && `/admin/drive/immagine?${new UR
   <div class="bottoni" style="margin-top:12px">
     <button class="btn g" type="submit">{modifica ? 'Salva le modifiche' : 'Crea il concerto'}</button>
     {evento && <a class="btn o" href={evento.htmlLink} target="_blank" rel="noopener">Apri nel calendario</a>}
-    {evento && <button class="btn o elimina-concerto" type="button" style="margin-left:auto;color:var(--rosso);border-color:currentColor" data-evento={evento.id} data-quando={v?.data.slice(0, 10).split('-').reverse().join('/')} data-titolo={[v?.opere[0]?.opera, v?.data.slice(0, 10).split('-').reverse().join('/')].filter(Boolean).join(', ')}>Elimina il concerto</button>}
+    {evento && <button class="btn o elimina-concerto" type="button" style="margin-left:auto;color:var(--rosso);border-color:currentColor" data-evento={evento.id} data-quando={v?.data.slice(0, 10).split('-').reverse().join('/')} data-titolo={[v?.titoloHome || v?.opere[0]?.opera, v?.data.slice(0, 10).split('-').reverse().join('/')].filter(Boolean).join(', ')}>Elimina il concerto</button>}
   </div>
   <p id="esito" role="status"></p>
 </form>

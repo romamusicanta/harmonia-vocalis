@@ -46,7 +46,7 @@ if (valori && configurato() && giaFatto) {
     erroreFoto = e;
   }
 }
-const titolo = valori ? [valori.opere[0]?.opera, valori.data.split('-').reverse().join('/')].filter(Boolean).join(', ') : 'Concerto';
+const titolo = valori ? [valori.titoloHome || valori.opere[0]?.opera, valori.data.split('-').reverse().join('/')].filter(Boolean).join(', ') : 'Concerto';
 ---
 
 <LayoutAdmin titolo={`Modifica: ${titolo}`} sezione="concerti">

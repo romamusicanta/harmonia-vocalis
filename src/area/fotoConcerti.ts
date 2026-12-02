@@ -58,7 +58,7 @@ export async function concertiPerFoto(veri = false): Promise<ConcertoScelta[]> {
   const giorni = new Set(recenti.map((c) => c.data));
   const vecchi = archivio
     .filter((c) => !c.dataIncerta && /^\d{4}-\d{2}-\d{2}/.test(c.data) && c.data.slice(0, 10) <= oggi() && !giorni.has(c.data.slice(0, 10)))
-    .map((c) => ({ id: `archivio-${c.data.slice(0, 10)}`, data: c.data.slice(0, 10), titolo: [c.autore?.split(/\s+/).at(-1), c.titolo].filter(Boolean).join(' · ') }));
+    .map((c) => ({ id: `archivio-${c.data.slice(0, 10)}`, data: c.data.slice(0, 10), titolo: c.titoloHome || [c.autore?.split(/\s+/).at(-1), c.titolo].filter(Boolean).join(' · ') }));
   return [...recenti, ...vecchi].sort((a, b) => b.data.localeCompare(a.data));
 }
 

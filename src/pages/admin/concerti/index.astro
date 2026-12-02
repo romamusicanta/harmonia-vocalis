@@ -54,7 +54,7 @@ const dataBreve = (c: Concerto) => new Intl.DateTimeFormat('it-IT', { day: 'nume
         {elenco.map(({ e, c, avvisi, daPubblicare, futuro, stato, sulSito }) => (
           <div class="scheda-admin" style={`padding:16px 18px;${avvisi.length ? 'border-left:4px solid #b3261e' : ''}`}>
             <div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between">
-              <div><b style="color:var(--primario)">{dataBreve(c)}</b> · {[c.autore, c.titolo].filter(Boolean).join(', ')}{c.luogo && <span class="tenue"> · {c.luogo}</span>}</div>
+              <div><b style="color:var(--primario)">{dataBreve(c)}</b> · {c.titoloHome || [c.autore, c.titolo].filter(Boolean).join(', ')}{c.luogo && <span class="tenue"> · {c.luogo}</span>}</div>
               <div style="display:flex;gap:14px;font-size:14px;flex-wrap:wrap">
                 {passato(c.data)
                   ? <span class="tag grigio" title={stato === 'in-cartellone' ? 'Nell’archivio del sito pubblico' : 'Non è sul sito pubblico: si cambia dalla Modifica'}>Passato{stato === 'in-cartellone' ? ' · nell’archivio' : ' · non pubblico'}</span>
