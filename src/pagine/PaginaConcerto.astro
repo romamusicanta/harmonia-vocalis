@@ -13,7 +13,7 @@ import NotaVideo from '../componenti/NotaVideo.astro';
 import { fotoDelConcerto, immagine } from '../motore/coro';
 import { Logo } from '../motore/logo';
 import { contesto } from '../motore/url';
-import { archivio, linkGoogleCalendar, linkMappa, luogoCompleto, parti, prossimiConcerti, slug, stagione } from '../motore/concerti';
+import { archivio, linkGoogleCalendar, linkMappa, luogoCompleto, parti, prossimiConcerti, slug, sottoTitolo, stagione } from '../motore/concerti';
 import { trovaVideo } from '../motore/video';
 import type { Brano, Concerto } from '../motore/tipi';
 import { vesti } from '../vesti';
@@ -33,7 +33,11 @@ const primo = prossimi[0] === originale || (prossimi[0] && slug(prossimi[0]) ===
 const passato = !prossimi.some((x) => slug(x) === id);
 const d = parti(c, lingua);
 const cognome = c.autore?.split(/\s+/).at(-1);
-const titoloBreve = [cognome, c.titolo].filter(Boolean).join(', ');
+// Titolo e riga sotto come nelle schede della home (dal 2/12/2026, richiesta di Mario): «Titolo in home»
+// e «Programma in home» del modulo del concerto, altrimenti l'opera e l'autore (sottoTitolo)
+const titolo = c.titoloHome || c.titolo;
+const sotto = sottoTitolo(c, lingua);
+const titoloBreve = c.titoloHome || [cognome, c.titolo].filter(Boolean).join(', ');
 const minuscola = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const quando = minuscola(d.esteso);
 const dove = luogoCompleto(c);
@@ -75,7 +79,7 @@ const altri = [
 <Base veste={veste} titolo={titoloBreve} pagina="concerti" anteprima={c.locandina ?? c.copertina ?? c.foto} {descrizione} dati={(immagine) => datiConcerto(c, { coro, url: indirizzoPagina, titolo: [c.autore, c.titolo].filter(Boolean).join(', '), descrizione, immagine, direttore: direttore?.nome })}>
   <header class="intesta" style="padding-bottom:0;border:0">
     <div class="w">
-      <nav class="briciole" aria-label={en ? 'Breadcrumb' : 'Percorso'}><a href={l('/')}>Home</a><span>/</span><a href={l('/concerti')}>{en ? 'Concerts' : 'Concerti'}</a><span>/</span><span>{c.titolo}</span></nav>
+      <nav class="briciole" aria-label={en ? 'Breadcrumb' : 'Percorso'}><a href={l('/')}>Home</a><span>/</span><a href={l('/concerti')}>{en ? 'Concerts' : 'Concerti'}</a><span>/</span><span>{titolo}</span></nav>
     </div>
   </header>
 
@@ -113,8 +117,8 @@ const altri = [
         <div>
           <span class="tag" style="margin-bottom:20px">{passato ? `${en ? 'Archive · season' : 'Archivio · stagione'} ${stagione(c).sigla}` : primo ? (en ? 'Next concert' : 'Prossimo concerto') : (en ? 'Upcoming' : 'In programma')}</span>
           {c.rassegna && <span class="eti" style="margin:18px 0 12px">{c.rassegna}</span>}
-          <h1 style="font-family:var(--f-titoli);font-weight:var(--peso-titoli);font-size:clamp(34px,4.2vw,54px);line-height:1;letter-spacing:-0.012em;color:var(--primario)">{c.titolo}<span style="color:var(--accento)">.</span></h1>
-          {c.autore && <p style="font-family:var(--f-titoli);font-size:22px;color:var(--primario);font-weight:600;margin-top:14px">{c.autore}</p>}
+          <h1 style="font-family:var(--f-titoli);font-weight:var(--peso-titoli);font-size:clamp(34px,4.2vw,54px);line-height:1;letter-spacing:-0.012em;color:var(--primario)">{titolo}{!/[.!?…]$/.test(titolo) && <span style="color:var(--accento)">.</span>}</h1>
+          {sotto && <p style="font-family:var(--f-titoli);font-size:22px;color:var(--primario);font-weight:600;margin-top:14px">{sotto}</p>}
 
           <dl class="dati" style="margin:36px 0;padding:24px 0;border-top:3px solid var(--primario);border-bottom:1px solid var(--linea);font-size:17px;gap:16px 28px">
             <dt>{en ? 'When' : 'Quando'}</dt><dd>{d.esteso}{(d.ora || !passato) && <><br /><span class="tenue" style="font-weight:500">{d.ora ? (en ? d.ora : `Ore ${d.ora}`) : (en ? 'Time to be confirmed' : 'Orario da definire')}</span></>}</dd>
