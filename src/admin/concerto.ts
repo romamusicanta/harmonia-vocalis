@@ -25,6 +25,8 @@ export interface DatiConcerto {
   rassegna: string;
   titoloHome: string;   // titolo delle schede e del riquadro della home; vuoto = autore e opera
   titoloHomeEn: string;
+  programmaHome: string; // riga sotto il titolo nelle schede e nel riquadro della home; vuoto = calcolata dal sito
+  programmaHomeEn: string;
   opere: Opera[];
   evidenza: string;
   evidenzaEn: string;
@@ -43,7 +45,7 @@ export interface DatiConcerto {
 }
 
 // Etichette che il sito legge come dati, non come interpreti
-const riservate = ['titolo in home', 'organizza', 'ingresso', 'organico', 'brani', 'foto', 'locandina', 'video', 'evidenza', 'home', 'data', 'opera'];
+const riservate = ['titolo in home', 'programma in home', 'organizza', 'ingresso', 'organico', 'brani', 'foto', 'locandina', 'video', 'evidenza', 'home', 'data', 'opera'];
 // e ogni ruolo che finisce con " EN" (traduzioni scritte a mano)
 const pulisci = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
 const tutti = (f: FormData, nome: string) => f.getAll(nome).map(pulisci);
@@ -86,6 +88,7 @@ export function datiDalModulo(f: FormData): DatiConcerto | { errore: string } {
   return {
     data, ora: dataIncerta ? '' : ora, dataIncerta, citta, sala: pulisci(f.get('sala')), indirizzo, rassegna: pulisci(f.get('rassegna')),
     titoloHome: pulisci(f.get('titoloHome')), titoloHomeEn: pulisci(f.get('titoloHomeEn')),
+    programmaHome: pulisci(f.get('programmaHome')), programmaHomeEn: pulisci(f.get('programmaHomeEn')),
     opere,
     evidenza: pulisci(f.get('evidenza')), evidenzaEn: pulisci(f.get('evidenzaEn')), organizza: pulisci(f.get('organizza')),
     ingresso: pulisci(f.get('ingresso')), ingressoEn: pulisci(f.get('ingressoEn')),
@@ -101,13 +104,14 @@ const campiInglesi = (d: DatiConcerto) => [
     { chiave: `organico-${i}`, it: o.organico, en: o.organicoEn, metti: (v: string) => (o.organicoEn = v) },
   ]),
   { chiave: 'titoloHome', it: d.titoloHome, en: d.titoloHomeEn, metti: (v: string) => (d.titoloHomeEn = v) },
+  { chiave: 'programmaHome', it: d.programmaHome, en: d.programmaHomeEn, metti: (v: string) => (d.programmaHomeEn = v) },
   { chiave: 'evidenza', it: d.evidenza, en: d.evidenzaEn, metti: (v: string) => (d.evidenzaEn = v) },
   { chiave: 'ingresso', it: d.ingresso, en: d.ingressoEn, metti: (v: string) => (d.ingressoEn = v) },
 ];
 
 // L'inglese scritto nell'evento, per aggiornare il modulo dopo il salvataggio
 export const ingleseScritto = (d: DatiConcerto) => ({
-  operaEn: d.opere.map((o) => o.operaEn), organicoEn: d.opere.map((o) => o.organicoEn), titoloHomeEn: d.titoloHomeEn, evidenzaEn: d.evidenzaEn, ingressoEn: d.ingressoEn,
+  operaEn: d.opere.map((o) => o.operaEn), organicoEn: d.opere.map((o) => o.organicoEn), titoloHomeEn: d.titoloHomeEn, programmaHomeEn: d.programmaHomeEn, evidenzaEn: d.evidenzaEn, ingressoEn: d.ingressoEn,
   prima: Object.fromEntries(campiInglesi(d).map((x) => [x.chiave, { it: x.it, en: x.en }])),
 });
 
@@ -162,7 +166,7 @@ export function corpoEvento(d: DatiConcerto) {
       o.autore ? `${o.autore} · ${o.opera}` : o.opera,
       ...etichette([['Opera EN', o.operaEn], ['Organico', o.organico], ['Organico EN', o.organicoEn], ['Brani', o.brani]]),
     ]),
-    ...etichette([['Data', d.dataIncerta ? "solo l'anno" : ''], ['Titolo in home', d.titoloHome], ['Titolo in home EN', d.titoloHomeEn], ['Evidenza', d.evidenza], ['Evidenza EN', d.evidenzaEn], ['Organizza', d.organizza], ['Ingresso', d.ingresso], ['Ingresso EN', d.ingressoEn], ...d.video.map((v) => ['Video', v]), ['Foto', d.rigaFoto], ['Locandina', d.rigaLocandina], ['Home', d.rigaHome]]),
+    ...etichette([['Data', d.dataIncerta ? "solo l'anno" : ''], ['Titolo in home', d.titoloHome], ['Titolo in home EN', d.titoloHomeEn], ['Programma in home', d.programmaHome], ['Programma in home EN', d.programmaHomeEn], ['Evidenza', d.evidenza], ['Evidenza EN', d.evidenzaEn], ['Organizza', d.organizza], ['Ingresso', d.ingresso], ['Ingresso EN', d.ingressoEn], ...d.video.map((v) => ['Video', v]), ['Foto', d.rigaFoto], ['Locandina', d.rigaLocandina], ['Home', d.rigaHome]]),
     ...d.interpreti.map((x) => `${x.ruolo}: ${x.nome}`.trim()),
   ];
   // Con il CAP nell'indirizzo il luogo è "Sala, indirizzo" (come quelli scelti da Google Maps) e la
@@ -220,6 +224,8 @@ export function datiDaEvento(e: EventoApi): DatiConcerto {
     rassegna: c.rassegna ?? '',
     titoloHome: c.titoloHome ?? '',
     titoloHomeEn: inglese(c.titoloHome, c.en?.titoloHome),
+    programmaHome: c.programmaHome ?? '',
+    programmaHomeEn: inglese(c.programmaHome, c.en?.programmaHome),
     opere,
     evidenza: c.evidenza ?? '',
     evidenzaEn: inglese(c.evidenza, c.en?.evidenza),

@@ -22,6 +22,9 @@ export type Concerto = {
   // Titolo scelto dai redattori per le schede e il riquadro della home (riga "Titolo in home:"):
   // prende il posto di autore e opera; senza, si mostrano quelli
   titoloHome?: string;
+  // Riga sotto il titolo nelle schede e nel riquadro della home ("Programma in home:"); senza, la
+  // calcola sottoTitolo di src/motore/concerti.ts
+  programmaHome?: string;
   luogo?: string;        // città: "Bologna"
   sala?: string;         // "Chiesa di San Giacomo"
   indirizzo?: string;    // indirizzo completo, per la mappa (dal calendario, se scelto da Google Maps)
@@ -39,7 +42,7 @@ export type Concerto = {
   // Traduzioni nell'evento ("Evidenza EN: …", scritte dal modulo dell'Amministrazione): hanno la
   // precedenza su quelle automatiche. Titolo e organico sono delle righe di prima del 6/10/2026, valgono
   // per la prima e per l'ultima opera; quelle nuove stanno sulle opere (Brano.en)
-  en?: Partial<Record<'titolo' | 'titoloHome' | 'evidenza' | 'organico' | 'ingresso', string>>;
+  en?: Partial<Record<'titolo' | 'titoloHome' | 'programmaHome' | 'evidenza' | 'organico' | 'ingresso', string>>;
 };
 
 export type Video = {

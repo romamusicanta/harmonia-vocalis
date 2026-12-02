@@ -16,7 +16,9 @@
 //                  eventuali altre opere su righe seguenti, stessa forma;
 //                  poi righe "Etichetta: valore":
 //                    Titolo in home: Concerto di Natale          (titolo delle schede e del riquadro della
-//                                                               home al posto di autore e opera; facoltativo)
+//                                                               home al posto dell'opera; facoltativo)
+//                    Programma in home: Musiche di Haendel e Mozart (riga sotto il titolo nelle schede e nel
+//                                                               riquadro della home; senza, la calcola sottoTitolo)
 //                    Organizza: Comune di Rignano Flaminio
 //                    Ingresso: libero
 //                    Organico: per soli, coro e orchestra      (dell'opera appena sopra)
@@ -144,13 +146,16 @@ export { semplifica, slug, stagione } from './calendario';
 
 // La riga sotto il titolo nelle schede e nel riquadro della home (dal 2/12/2026): se il titolo è l'opera,
 // l'autore; con un «Titolo in home», autore e opera se l'opera è una sola, altrimenti i compositori
-// (al più tre cognomi, poi «e altri»). breve = solo il cognome dell'autore, per il riquadro della home
+// (al più tre cognomi, poi «e altri»). breve = solo il cognome dell'autore, per il riquadro della home.
+// Il «Programma in home» scritto nel modulo del concerto vince sempre sul calcolo
 export function sottoTitolo(c: Concerto, lingua: Lingua = 'it', breve = false) {
+  if (c.programmaHome) return c.programmaHome;
   const cognome = (a?: string) => a?.split(/\s+/).at(-1);
   if (!c.titoloHome) return breve ? undefined : c.autore;
   const opere = c.programma ?? [{ autore: c.autore, opera: c.titolo }];
   if (opere.length === 1) return [breve ? cognome(opere[0].autore) : opere[0].autore, opere[0].opera].filter(Boolean).join(breve ? ', ' : ' · ');
-  const autori = [...new Set(opere.map((o) => cognome(o.autore)).filter(Boolean))];
+  // «Tradizionale», «Anonimo», «AA. VV.» non sono compositori da elencare
+  const autori = [...new Set(opere.map((o) => cognome(o.autore)).filter((a): a is string => Boolean(a) && !/^(tradizionale|anonimo|vv\.?)$/i.test(a!)))];
   if (!autori.length) return undefined;
   const altri = lingua === 'en' ? 'and others' : 'e altri';
   return `${lingua === 'en' ? 'Music by' : 'Musiche di'} ${autori.length > 3 ? `${autori.slice(0, 3).join(', ')} ${altri}` : autori.join(', ')}`;
