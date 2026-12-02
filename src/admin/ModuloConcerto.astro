@@ -78,6 +78,10 @@ const anteprima = (a?: Allegato) => a?.fileId && `/admin/drive/immagine?${new UR
   </div>
   <div class="campo"><label for="indirizzo">Indirizzo</label><input id="indirizzo" name="indirizzo" placeholder="Via Carlo Alberto dalla Chiesa 1" value={v?.indirizzo} /><span class="aiuto">Facoltativo: serve per il pulsante "Apri la mappa". Se contiene il CAP, la città si ricava da lì.</span></div>
   <div class="campo"><label for="rassegna">Rassegna o evento</label><input id="rassegna" name="rassegna" placeholder="Autunno Musicale 2026" value={v?.rassegna} /><span class="aiuto">Facoltativo: è il titolo dell'evento nel calendario; senza, si usa l'opera.</span></div>
+  <div class="riga-campi">
+    <div class="campo"><label for="titoloHome">Titolo in home</label><input id="titoloHome" name="titoloHome" placeholder="Concerto di Natale" value={v?.titoloHome} /><span class="aiuto">Facoltativo: il titolo della scheda del concerto in home (e nel riquadro sopra la foto, se è il prossimo), al posto di autore e opera.</span></div>
+    <div class="campo"><label for="titoloHomeEn">Titolo in home in inglese</label><input id="titoloHomeEn" name="titoloHomeEn" placeholder="Christmas Concert" value={v?.titoloHomeEn} lang="en" /></div>
+  </div>
 
   <h2>Programma</h2>
   <p class="tenue" style="font-size:15px">I campi «in inglese» sono per la versione inglese del sito: se restano vuoti li scrive il sito al salvataggio, e se cambi l'italiano lasciando l'inglese com'era lo riscrive. Correggili pure a mano: la correzione resta.</p>
@@ -522,7 +526,7 @@ const anteprima = (a?: Allegato) => a?.fileId && `/admin/drive/immagine?${new UR
         // L'inglese scritto dal sito torna nei campi
         if (j.inglese) {
           for (const nome of ['operaEn', 'organicoEn'] as const) modulo.querySelectorAll<HTMLInputElement>(`#opere [name="${nome}"]`).forEach((input, i) => (input.value = j.inglese[nome][i] ?? ''));
-          for (const nome of ['evidenzaEn', 'ingressoEn'] as const) (modulo.elements.namedItem(nome) as HTMLInputElement).value = j.inglese[nome];
+          for (const nome of ['titoloHomeEn', 'evidenzaEn', 'ingressoEn'] as const) (modulo.elements.namedItem(nome) as HTMLInputElement).value = j.inglese[nome];
           (modulo.elements.namedItem('prima') as HTMLInputElement).value = JSON.stringify(j.inglese.prima);
         }
         mostra(`Modifiche salvate.${foto} <a href="${j.evento}" target="_blank" rel="noopener">Apri l'evento nel calendario</a>${cartella}. ${pubblica}${j.avviso ? ` Attenzione: ${j.avviso}.` : ''}`, 'ok');

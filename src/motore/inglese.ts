@@ -35,7 +35,7 @@ const leggi = (f: string): Record<string, string> => {
 
 // Ogni testo da tradurre, con i suoi campi
 const testiDi = (c: Concerto) => [
-  c.titolo, c.evidenza, c.ingresso,
+  c.titolo, c.titoloHome, c.evidenza, c.ingresso,
   ...(c.programma ?? []).flatMap((b) => [b.opera, b.organico]),
   ...(c.interpreti ?? []).flatMap((i) => [i.ruolo, i.nota]),
 ].filter((t): t is string => Boolean(t?.trim()));
@@ -80,6 +80,7 @@ export function concertoIn<T extends Concerto>(c: T, lingua: Lingua): T {
     ...c,
     luogo: c.luogo && (CITTA[c.luogo] ?? c.luogo),
     titolo: c.programma?.[0]?.en?.opera || a.titolo || traduci(c.titolo)!,
+    titoloHome: a.titoloHome || traduci(c.titoloHome),
     evidenza: a.evidenza ?? traduci(c.evidenza),
     ingresso: a.ingresso ?? traduci(c.ingresso),
     programma,

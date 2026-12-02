@@ -15,6 +15,8 @@
 //   Descrizione  → prima riga: programma ("W. A. Mozart · Requiem K 626"),
 //                  eventuali altre opere su righe seguenti, stessa forma;
 //                  poi righe "Etichetta: valore":
+//                    Titolo in home: Concerto di Natale          (titolo delle schede e del riquadro della
+//                                                               home al posto di autore e opera; facoltativo)
 //                    Organizza: Comune di Rignano Flaminio
 //                    Ingresso: libero
 //                    Organico: per soli, coro e orchestra      (dell'opera appena sopra)

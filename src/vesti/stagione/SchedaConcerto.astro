@@ -29,10 +29,11 @@ const eLocandina = Boolean(c.locandina);
     <span class="data-grande">{d.incerta ? d.anno : d.giorno}<small>{d.incerta ? (lingua === 'en' ? 'date to be confirmed' : 'data da precisare') : `${d.meseBreve} ${d.anno}`}</small></span>
     <span class:list={['tag', { grigio: grigia }]}>{etichetta}</span>
   </div>
-  {conFoto && anteprima && <div class:list={['img', { locandina: eLocandina }]}><Foto nome={anteprima} alt={eLocandina ? `${lingua === 'en' ? 'Poster' : 'Locandina'}: ${c.titolo}` : ''} sizes="(min-width: 1000px) 25vw, 100vw" /></div>}
+  {conFoto && anteprima && <div class:list={['img', { locandina: eLocandina }]}><Foto nome={anteprima} alt={eLocandina ? `${lingua === 'en' ? 'Poster' : 'Locandina'}: ${c.titoloHome || c.titolo}` : ''} sizes="(min-width: 1000px) 25vw, 100vw" /></div>}
   <div class="corpo">
-    {c.autore && <span class="aut">{c.autore}</span>}
-    <h3>{c.titolo}</h3>
+    {/* Il titolo scelto nel modulo del concerto («Titolo in home») prende il posto di autore e opera */}
+    {!c.titoloHome && c.autore && <span class="aut">{c.autore}</span>}
+    <h3>{c.titoloHome || c.titolo}</h3>
     <span class="luogo">{[c.luogo, c.rassegna].filter(Boolean).join(' · ')}</span>
     <span class="link">{azione} →</span>
   </div>
