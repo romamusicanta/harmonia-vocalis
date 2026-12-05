@@ -62,7 +62,7 @@ export const CATEGORIE = {
   Entrata: ['Rimborsi concerti', 'Spartiti: versamenti dei coristi', 'Contributi e donazioni', 'Altre entrate'],
   Uscita: [
     'Onorario del Maestro', 'Altri maestri', 'Lezioni di vocalità', 'Compensi per i concerti', 'Affitto sala prove', 'Spartiti per i coristi', 'Spartiti e materiale musicale',
-    'Concerti (trasporti, fiori, allestimento)', 'Pedane e attrezzatura', 'Feste e rinfreschi', 'Adesioni e assicurazione', 'Spese bancarie',
+    'Concerti (trasporti, fiori, allestimento)', 'Logistica e attrezzature', 'Feste e rinfreschi', 'Adesioni e assicurazione', 'Spese bancarie',
     'Omaggi e donazioni', 'Altre uscite',
   ],
 } as const;
@@ -73,9 +73,13 @@ export const COMPENSI_CONCERTI = 'Compensi per i concerti';
 export const PARTITE_DI_GIRO: string[] = ['Spartiti: versamenti dei coristi', 'Spartiti per i coristi'];
 // Le categorie degli onorari, per confrontare il pagato con il maturato (pagina Maestri)
 // (il Maestro del coro è il direttore: fino al 7/10/2026 la categoria si chiamava «Onorario Direttore», come
-// nel rendiconto 2025-26; le righe scritte prima si leggono con il nome nuovo)
+// nel rendiconto 2025-26; le righe scritte prima si leggono con il nome nuovo; lo stesso per «Pedane e
+// attrezzatura», dal 5/12/2026 «Logistica e attrezzature»)
 export const CATEGORIE_ONORARI = { direttore: 'Onorario del Maestro', sostituti: 'Altri maestri', vocalita: 'Lezioni di vocalità' } as const;
-const CATEGORIE_DI_PRIMA: Record<string, string> = { 'Onorario Direttore': CATEGORIE_ONORARI.direttore };
+const CATEGORIE_DI_PRIMA: Record<string, string> = {
+  'Onorario Direttore': CATEGORIE_ONORARI.direttore,
+  'Pedane e attrezzatura': 'Logistica e attrezzature',
+};
 export type TipoMovimento = 'Entrata' | 'Uscita' | 'Saldo iniziale';
 
 // ——— Mesi e stagioni ———
