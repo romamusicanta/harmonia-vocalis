@@ -3,7 +3,8 @@
 // con la loro convocazione (src/area/convocazioni.ts): orario di convocazione e ritrovo, prova
 // generale, programma della giornata, abito e cosa portare, come arrivare, pezzi del repertorio in
 // programma, note. "Non ci sarò" come nel Calendario (scheda Assenze); la disponibilità per sezione
-// è chi è atteso meno chi ha segnalato l'assenza.
+// è chi è atteso meno chi ha segnalato l'assenza. Sotto «Come arrivare» le foto della convocazione
+// (src/area/fotoConvocazioni.ts), che si aprono nel visore delle foto.
 import ConLink from '../componenti/ConLink.astro';
 import Icona from '../componenti/Icona.astro';
 import { linkMappa, parti, prossimiConcerti, slug } from '../motore/concerti';
@@ -12,22 +13,24 @@ import { concertiInArrivo, convocazioni, vuota, type Convocazione } from './conv
 import { repertorio, type Pezzo } from './repertorio';
 import LinkPezzo from './LinkPezzo.astro';
 import Errore from './Errore.astro';
+import VisoreFoto from './VisoreFoto.astro';
+import { fotoConvocazioni, type FotoConvocazione } from './fotoConvocazioni';
 
 let errore: unknown;
-let elenco: { e: Evento; c?: Convocazione; r: Riepilogo; pubblica?: string }[] = [];
+let elenco: { e: Evento; c?: Convocazione; r: Riepilogo; pubblica?: string; foto: FotoConvocazione[] }[] = [];
 let mie = new Map<string, string>();
 let io: Awaited<ReturnType<typeof coristaDi>>;
 let pezzi: Pezzo[] = [];
 let prove: Evento[] = [];
 try {
-  const [concerti, conv, tutti, tutte, rep, pubblici, tuttiEventi] = await Promise.all([concertiInArrivo(), convocazioni(), coristi(), assenze(), repertorio().catch(() => []), prossimiConcerti().catch(() => []), eventi(piuGiorni(oggi(), -14), piuGiorni(oggi(), 366)).catch(() => [] as Evento[])]);
+  const [concerti, conv, tutti, tutte, rep, pubblici, tuttiEventi, foto] = await Promise.all([concertiInArrivo(), convocazioni(), coristi(), assenze(), repertorio().catch(() => []), prossimiConcerti().catch(() => []), eventi(piuGiorni(oggi(), -14), piuGiorni(oggi(), 366)).catch(() => [] as Evento[]), fotoConvocazioni().catch(() => new Map<string, FotoConvocazione[]>())]);
   prove = tuttiEventi.filter((x) => x.tipo === 'prova');
   io = await coristaDi(Astro.locals.corista!.email);
   pezzi = rep;
   if (io) mie = new Map(tutte.filter((a) => a.email === io!.email).map((a) => [a.idEvento, a.nota]));
   elenco = concerti.map((e) => {
     const p = pubblici.find((x) => x.data.startsWith(e.data));
-    return { e, c: conv.get(e.id), r: riepilogo(e, tutti, tutte), pubblica: p && !p.dataIncerta ? `/concerti/${slug(p)}` : undefined };
+    return { e, c: conv.get(e.id), r: riepilogo(e, tutti, tutte), pubblica: p && !p.dataIncerta ? `/concerti/${slug(p)}` : undefined, foto: foto.get(e.id) ?? [] };
   });
 } catch (e) {
   errore = e;
@@ -50,7 +53,7 @@ const percento = (parte: number, totale: number) => `${totale ? Math.round((part
   <div class="w">
     {errore && <Errore e={errore} />}
     {!errore && elenco.length === 0 && <p class="carta" style="padding:20px">Nessun concerto in calendario nei prossimi mesi.</p>}
-    {elenco.map(({ e, c, r, pubblica }) => {
+    {elenco.map(({ e, c, r, pubblica, foto }) => {
       const d = parti({ data: e.data });
       const assente = mie.has(e.id);
       const luogo = luogoDi(e);
@@ -101,9 +104,19 @@ const percento = (parte: number, totale: number) => `${totale ? Math.round((part
                   <ol class="elenco-puntato" style="font-size:15px">{c.bis.map((t) => <li><LinkPezzo pezzi={pezzi} nome={t} stile="text-decoration:underline" /></li>)}</ol>
                 </>
               )}
-              {(c?.arrivare || luogo) && <h3 style="margin-top:20px">Come arrivare</h3>}
+              {(c?.arrivare || luogo || foto.length > 0) && <h3 style="margin-top:20px">Come arrivare</h3>}
               {c?.arrivare && <p style="font-size:15px"><ConLink testo={c.arrivare} /></p>}
               {luogo && <a class="link-freccia" style="margin-top:8px" href={linkMappa(luogo)} target="_blank" rel="noopener"><Icona nome="mappa" />Mappa</a>}
+              {foto.length > 0 && (
+                <ul class="foto-conv" data-gruppo-foto>
+                  {foto.map((f) => (
+                    <li>
+                      <a href={`/area/file/${f.id}`} target="_blank" rel="noopener" data-visore-foto data-didascalia={f.didascalia || nomeEvento(e)}><img src={`/area/foto/miniatura/${f.id}`} alt={f.didascalia || `Foto per arrivare al concerto ${nomeEvento(e)}`} loading="lazy" /></a>
+                      {f.didascalia && <span>{f.didascalia}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
               {c?.note && <div class="nota-maestro"><span class="eti">Note</span><p><ConLink testo={c.note} /></p></div>}
             </div>
             <div class="blocco">
@@ -131,6 +144,8 @@ const percento = (parte: number, totale: number) => `${totale ? Math.round((part
   </div>
 </div>
 
+{elenco.some((x) => x.foto.length > 0) && <VisoreFoto />}
+
 <script>
   import './assenze-client';
 </script>
@@ -141,4 +156,10 @@ const percento = (parte: number, totale: number) => `${totale ? Math.round((part
   .evidenza-conv b { font-family: var(--f-titoli); font-size: 22px; color: var(--primario); }
   .evidenza-conv b::first-letter { text-transform: uppercase; }
   .evidenza-conv span:last-child { color: var(--tenue); font-size: 15px; }
+  .foto-conv { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .foto-conv li { display: grid; gap: 4px; align-content: start; }
+  .foto-conv a { display: block; border-radius: var(--raggio); overflow: hidden; }
+  .foto-conv img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; transition: transform .2s; }
+  .foto-conv a:hover img { transform: scale(1.03); }
+  .foto-conv span { font-size: 14px; color: var(--tenue); line-height: 1.35; }
 </style>

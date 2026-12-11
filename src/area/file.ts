@@ -6,11 +6,13 @@
 // lettori audio e video per andare avanti e indietro.
 // Si servono solo PDF, audio e video che stanno nelle cartelle Spartiti o Registrazioni prove (o in
 // una loro sottocartella), e le foto della cartella Foto dei concerti che non sono nascoste
-// (src/area/fotoConcerti.ts; anche in miniatura, serviMiniatura): l'account di servizio vede anche
-// altro, che qui non deve uscire.
+// (src/area/fotoConcerti.ts; anche in miniatura, serviMiniatura) o, dall'11/12/2026, le foto delle
+// convocazioni (cartella Concerti/Convocazioni, src/area/fotoConvocazioni.ts): l'account di servizio
+// vede anche altro, che qui non deve uscire.
 import { DRIVE_CARTELLA_FOTO_CONCERTI, DRIVE_CARTELLA_REGISTRAZIONI, DRIVE_CARTELLA_SPARTITI } from 'astro:env/server';
 import { google, tokenServizio } from './servizio';
 import { inDemo } from './demo';
+import { radiceConvocazioni } from './fotoConvocazioni';
 
 const DRIVE = 'https://www.googleapis.com/drive/v3';
 const TIPI = /^(application\/pdf|audio\/|video\/)/;
@@ -34,8 +36,9 @@ async function consentito(id: string, redattore = false): Promise<Dati | undefin
   const foto = /^image\//.test(dati.mimeType);
   if (!foto && !TIPI.test(dati.mimeType)) return;
   if (foto && !redattore && dati.appProperties?.visibilita === 'nascosta') return;
-  // Le foto solo nella cartella Foto dei concerti, il resto in Spartiti e Registrazioni prove
-  const radici = (foto ? [DRIVE_CARTELLA_FOTO_CONCERTI] : [DRIVE_CARTELLA_SPARTITI, DRIVE_CARTELLA_REGISTRAZIONI]).filter(Boolean) as string[];
+  // Le foto solo nella cartella Foto dei concerti (o Convocazioni, per quelle delle convocazioni), il resto in Spartiti e Registrazioni prove
+  const convocazione = foto && dati.appProperties?.convocazione === 'sì';
+  const radici = (convocazione ? [await radiceConvocazioni().catch(() => undefined)] : foto ? [DRIVE_CARTELLA_FOTO_CONCERTI] : [DRIVE_CARTELLA_SPARTITI, DRIVE_CARTELLA_REGISTRAZIONI]).filter(Boolean) as string[];
   // Nella cartella o in una sua sottocartella (Spartiti/<pezzo>/, Registrazioni prove/<prova>/)
   const genitori = dati.parents ?? [];
   let dentro = genitori.some((g) => radici.includes(g));

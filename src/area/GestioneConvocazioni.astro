@@ -11,6 +11,8 @@ import { catalogo, type Pezzo, type Raccolta } from './repertorio';
 import SceltaPezzi from './SceltaPezzi.astro';
 import { eventi, luogoBreveDi, nomeEvento, oggi, piuGiorni, type Evento } from './dati';
 import Errore from './Errore.astro';
+import { configurato as fotoConfigurate, fotoConvocazioni, type FotoConvocazione } from './fotoConvocazioni';
+import { repositoryConfigurato } from '../admin/repository';
 
 interface Props { base: '/admin' | '/maestro' }
 const { base } = Astro.props;
@@ -22,13 +24,15 @@ let tutte = new Map<string, Convocazione>();
 let pezzi: Pezzo[] = [];
 let raccolte: Raccolta[] = [];
 let prove: Evento[] = [];
+let foto = new Map<string, FotoConvocazione[]>();
 try {
-  [concerti, tutte, { pezzi, raccolte }, prove] = await Promise.all([concertiInArrivo(), convocazioni(), catalogo().catch(() => ({ pezzi: [] as Pezzo[], raccolte: [] as Raccolta[] })), eventi(piuGiorni(oggi(), -14), piuGiorni(oggi(), 366)).then((x) => x.filter((e) => e.tipo === 'prova'))]);
+  [concerti, tutte, { pezzi, raccolte }, prove, foto] = await Promise.all([concertiInArrivo(), convocazioni(), catalogo().catch(() => ({ pezzi: [] as Pezzo[], raccolte: [] as Raccolta[] })), eventi(piuGiorni(oggi(), -14), piuGiorni(oggi(), 366)).then((x) => x.filter((e) => e.tipo === 'prova')), fotoConvocazioni().catch(() => new Map<string, FotoConvocazione[]>())]);
 } catch (e) {
   errore = e;
 }
 const scelto = concerti.find((e) => e.id === q.get('modifica'));
 const c = scelto && tutte.get(scelto.id);
+const fotoScelto = (scelto && foto.get(scelto.id)) ?? [];
 const etichettaProva = (p: Evento) => { const d = parti({ data: p.data }); return `${d.giornoSettimana} ${Number(d.giorno)} ${d.mese.toLowerCase()}${p.inizio ? `, ${p.inizio}` : ''} · ${p.titolo}`; };
 const quando = (e: Evento) => { const d = parti({ data: e.data }); return `${d.giornoSettimana} ${Number(d.giorno)} ${d.mese.toLowerCase()} ${d.anno}`; };
 // Dopo il salvataggio: il messaggio per il gruppo WhatsApp dei coristi
@@ -94,6 +98,35 @@ const whatsapp = appena && convAppena && !vuota(convAppena)
   </form>
 )}
 
+{scelto && base === '/admin' && fotoConfigurate() && (
+  <div class="carta foto-conv" id="foto-conv" data-evento={scelto.id}>
+    <div class="ct"><h2>Foto per i coristi</h2></div>
+    <div class="cc">
+      <p class="tenue" style="margin:0;font-size:15px">Per esempio l'ingresso da cui entrare, il parcheggio, la strada dalla fermata. I coristi le vedono nella convocazione, sotto «Come arrivare»; non vanno mai sul sito pubblico. Si salvano appena caricate, senza «Salva la convocazione».</p>
+      {q.get('foto') && <p class="messaggio ok" style="margin:0">{q.get('foto') === '1' ? 'Foto caricata.' : `${q.get('foto')} foto caricate.`}</p>}
+      {fotoScelto.length > 0 ? (
+        <ul class="elenco-foto-conv">
+          {fotoScelto.map((f) => (
+            <li>
+              <a href={`/admin/foto-concerti/intera/${f.id}`} target="_blank" rel="noopener"><img src={`/admin/foto-concerti/miniatura/${f.id}`} alt={f.didascalia || 'Foto della convocazione'} loading="lazy" /></a>
+              <label>Didascalia <small>(facoltativa)</small><input class="didascalia" data-id={f.id} value={f.didascalia} maxlength="200" placeholder="Es. l'ingresso laterale, su via…" /></label>
+              <button class="btn o piccolo togli-foto" type="button" data-id={f.id}>Togli</button>
+            </li>
+          ))}
+        </ul>
+      ) : <p class="tenue" style="margin:0">Nessuna foto.</p>}
+      <label>Didascalia <small>(facoltativa; con più foto si scrive dopo, per ognuna)</small><input id="didascalia-nuova" maxlength="200" placeholder="Es. l'ingresso degli artisti" /></label>
+      <label>Foto<input id="file-foto-conv" type="file" accept="image/*" multiple /></label>
+      <div class="avanza-foto" hidden><progress max="100" value="0" aria-label="Caricamento"></progress><small>Tieni aperta questa pagina fino alla fine.</small></div>
+      <p class="stato-foto" role="status" style="margin:0"></p>
+      <div class="bottoni-foto">
+        <button class="btn g" type="button" id="carica-foto-conv" disabled>Carica la foto</button>
+        {repositoryConfigurato() && <button class="btn o importa-repository" type="button">Importa dal Chorus Repository</button>}
+      </div>
+    </div>
+  </div>
+)}
+
 <h2 class="titolo-elenco">Concerti in arrivo</h2>
 {!errore && concerti.length === 0 && <p class="tenue">Nessun concerto nel calendario nei prossimi dodici mesi.</p>}
 <ul class="carta elenco-conv">
@@ -104,7 +137,7 @@ const whatsapp = appena && convAppena && !vuota(convAppena)
         <div>
           <span class="aut">{quando(e)}</span>
           <b>{nomeEvento(e)}</b>{e.rassegna && <span class="tenue dettagli">{e.rassegna}</span>}
-          <span class="tenue dettagli">{vuota(cv) ? 'Convocazione da scrivere' : [cv!.convocazione && `convocazione ${cv!.convocazione}`, cv!.generale && 'prova generale', cv!.repertorio.length && `${cv!.repertorio.length} ${cv!.repertorio.length === 1 ? 'pezzo' : 'pezzi'}`, cv!.bis.length && `${cv!.bis.length} bis`].filter(Boolean).join(' · ') || 'Convocazione scritta'}</span>
+          <span class="tenue dettagli">{vuota(cv) ? 'Convocazione da scrivere' : [cv!.convocazione && `convocazione ${cv!.convocazione}`, cv!.generale && 'prova generale', cv!.repertorio.length && `${cv!.repertorio.length} ${cv!.repertorio.length === 1 ? 'pezzo' : 'pezzi'}`, cv!.bis.length && `${cv!.bis.length} bis`, foto.get(e.id)?.length && `${foto.get(e.id)!.length} foto`].filter(Boolean).join(' · ') || 'Convocazione scritta'}</span>
         </div>
         <a class:list={['btn', 'piccolo', vuota(cv) ? 'g' : 'o']} href={`${base}/convocazioni?modifica=${encodeURIComponent(e.id)}#modulo`}>{vuota(cv) ? 'Scrivi la convocazione' : 'Modifica'}</a>
       </li>
@@ -112,8 +145,108 @@ const whatsapp = appena && convAppena && !vuota(convAppena)
   })}
 </ul>
 
+<script>
+  // Foto della convocazione: caricamento a pezzi (ridotte a 2400 px), didascalia e «Togli» (/admin/convocazioni/foto)
+  import { carica } from './caricamento-client';
+  import { riduci } from '../admin/immagini';
+  import { scegliDalRepository, importaTutti, esitoImportazione } from '../admin/repository-client';
+  const box = document.querySelector<HTMLElement>('.foto-conv');
+  if (box) {
+    const INDIRIZZO = '/admin/convocazioni/foto';
+    const evento = box.dataset.evento!;
+    const input = box.querySelector<HTMLInputElement>('#file-foto-conv')!;
+    const pulsante = box.querySelector<HTMLButtonElement>('#carica-foto-conv')!;
+    const stato = box.querySelector<HTMLElement>('.stato-foto')!;
+    const avanza = box.querySelector<HTMLElement>('.avanza-foto')!;
+    const barra = avanza.querySelector('progress')!;
+    const didascalia = () => box.querySelector<HTMLInputElement>('#didascalia-nuova')!.value;
+    const ricarica = (n: number) => { const u = new URL(location.href); u.searchParams.set('foto', String(n)); u.hash = 'foto-conv'; location.replace(u); };
+    const azione = async (nome: string, corpo: object) => {
+      const r = await fetch(INDIRIZZO, { method: 'POST', headers: { 'x-azione': nome, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+      const j = await r.json().catch(() => ({ ok: false, errore: `errore ${r.status}` }));
+      if (!j.ok) throw new Error(j.errore);
+    };
+    input.addEventListener('change', () => {
+      const n = input.files?.length ?? 0;
+      pulsante.disabled = !n;
+      pulsante.textContent = n > 1 ? `Carica ${n} foto` : 'Carica la foto';
+    });
+    pulsante.addEventListener('click', async () => {
+      const file = [...(input.files ?? [])];
+      if (!file.length) return;
+      pulsante.disabled = input.disabled = true;
+      avanza.hidden = false;
+      const testo = file.length === 1 ? didascalia() : '';
+      let fatte = 0;
+      try {
+        for (const [i, f] of file.entries()) {
+          stato.textContent = file.length > 1 ? `Foto ${i + 1} di ${file.length}…` : 'Caricamento…';
+          const ridotta = await riduci(f).catch(() => { throw new Error(`«${f.name}» non si riesce a leggere: prova con una foto JPEG o PNG.`); });
+          await carica(INDIRIZZO, ridotta, { evento, didascalia: testo }, (q) => { barra.value = Math.round(((i + q) / file.length) * 100); });
+          fatte++;
+        }
+        ricarica(fatte);
+      } catch (e) {
+        stato.textContent = (e as Error).message + (fatte ? ` (${fatte} caricate: ricarica la pagina per vederle)` : '');
+        pulsante.disabled = input.disabled = false;
+      }
+    });
+    box.querySelector<HTMLButtonElement>('.importa-repository')?.addEventListener('click', async (ev) => {
+      const b = ev.currentTarget as HTMLButtonElement;
+      const scelti = await scegliDalRepository({ tipi: 'immagini', titolo: 'Foto dal Chorus Repository' });
+      if (!scelti.length) return;
+      b.disabled = pulsante.disabled = input.disabled = true;
+      avanza.hidden = false;
+      const testo = scelti.length === 1 ? didascalia() : '';
+      const { ids, errori } = await importaTutti(scelti, INDIRIZZO, () => ({ evento, didascalia: testo }), (q, m) => { barra.value = Math.round(q * 100); if (m) stato.textContent = m; });
+      if (ids.length && !errori.length) return ricarica(ids.length);
+      stato.textContent = esitoImportazione(ids.length, errori, ['foto importata', 'foto importate']);
+      b.disabled = input.disabled = false;
+      if (ids.length) setTimeout(() => ricarica(ids.length), 5000);
+    });
+    // La didascalia si salva uscendo dal campo
+    box.querySelectorAll<HTMLInputElement>('input.didascalia').forEach((campo) => {
+      let salvata = campo.value;
+      campo.addEventListener('change', async () => {
+        try {
+          await azione('didascalia', { id: campo.dataset.id, didascalia: campo.value });
+          salvata = campo.value;
+          stato.textContent = 'Didascalia salvata.';
+        } catch (e) {
+          stato.textContent = `Didascalia non salvata: ${(e as Error).message}`;
+          campo.value = salvata;
+        }
+      });
+    });
+    box.querySelectorAll<HTMLButtonElement>('.togli-foto').forEach((b) => b.addEventListener('click', async () => {
+      if (!confirm('Togliere questa foto? Va nel cestino del Drive del coro.')) return;
+      b.disabled = true;
+      try {
+        await azione('togli', { id: b.dataset.id });
+        b.closest('li')!.remove();
+        stato.textContent = 'Foto tolta.';
+      } catch (e) {
+        stato.textContent = (e as Error).message;
+        b.disabled = false;
+      }
+    }));
+  }
+</script>
+
 <style>
   .modulo-conv { margin: 24px 0 8px; }
+  .foto-conv { margin: 16px 0 8px; scroll-margin-top: 140px; }
+  .foto-conv .ct h2 { margin: 0; }
+  .foto-conv .cc { display: grid; gap: 14px; }
+  .foto-conv label { display: grid; gap: 6px; font-weight: 700; font-size: 14px; color: var(--primario); }
+  .foto-conv small { font-weight: 400; color: var(--tenue); }
+  .foto-conv input:not([type=file]) { font: inherit; font-weight: 400; color: var(--testo); padding: 10px 12px; border: 2px solid var(--linea); border-radius: var(--raggio); background: var(--bianco); width: 100%; }
+  .foto-conv progress { width: 100%; height: 14px; accent-color: var(--primario); }
+  .bottoni-foto { display: flex; flex-wrap: wrap; gap: 10px; }
+  .elenco-foto-conv { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .elenco-foto-conv li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px; background: var(--fondo); border-radius: var(--raggio); }
+  .elenco-foto-conv img { width: 120px; height: 90px; object-fit: cover; display: block; border-radius: var(--raggio); }
+  @media (max-width: 600px) { .elenco-foto-conv li { grid-template-columns: 96px minmax(0, 1fr); } .elenco-foto-conv img { width: 96px; height: 72px; } .elenco-foto-conv .togli-foto { grid-column: 2; justify-self: start; } }
   .modulo-conv .cc { display: grid; gap: 18px; }
   .modulo-conv label { display: grid; gap: 6px; font-weight: 700; font-size: 14px; color: var(--primario); }
   .modulo-conv small { font-weight: 400; color: var(--tenue); }
